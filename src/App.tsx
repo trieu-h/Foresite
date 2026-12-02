@@ -1,10 +1,10 @@
-import { ArrowLeft, ArrowRight, Compass, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 function App() {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex h-[65px] w-full items-center bg-white px-4 border-b-[1px] justify-between">
+      <header className="flex h-[65px] w-full items-center bg-white px-4 border-b-[1px] border-gray-200 justify-between">
         <div className="flex gap-5">
           <div className="gap-0.5">
             <Button
@@ -39,7 +39,17 @@ function App() {
           </Button>
         </div>
       </header>
-      <main className="flex-1"></main>
+      <main className="flex flex-1">
+        <div className="flex-1 bg-black"></div>
+        <aside className="w-[552px] shrink-0 bg-white pt-3 pr-6 pl-6">
+          <div className="flex justify-between items-center">
+            <p className="text-[20px] font-[600] gray-800">Site Catalogue</p>
+            <Button variant="ghost" className="border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600]">
+              <PanelRight/>
+            </Button>
+          </div>
+        </aside>
+      </main>
     </div>
   )
 }
