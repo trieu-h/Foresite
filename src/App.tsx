@@ -2,12 +2,26 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark } from 'lucide-react'
 import { Icon, type LatLngExpression } from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
 
+delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
+  ._getIconUrl
+
+Icon.Default.mergeOptions({
+  iconUrl: markerIcon,
+  iconRetinaUrl: undefined,
+  iconSize: [22, 28],
+  iconAnchor: [11, 28],
+  popupAnchor: [0, -28],
+  shadowUrl: undefined,
+  shadowRetinaUrl: undefined,
+})
+
 const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
-  20 + (Math.random() - 0.5) * 80,
-  (Math.random() - 0.5) * 300,
+  20 + (Math.random() - 0.5) * 40,
+  (Math.random() - 0.5) * 60,
 ])
 
 const sites = [
