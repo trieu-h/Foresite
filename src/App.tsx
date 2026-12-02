@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -13,6 +14,8 @@ const sites = [
 ]
 
 function App() {
+  const [collapsed, setCollapsed] = useState(false)
+
   return (
     <div className="flex h-svh flex-col overflow-hidden">
       <header className="flex h-[65px] w-full items-center bg-white px-4 border-b-[1px] border-gray-200 justify-between">
@@ -52,14 +55,22 @@ function App() {
       </header>
       <main className="flex min-h-0 flex-1">
         <div className="flex-1 bg-black"></div>
-        <aside className="flex min-h-0 w-[552px] shrink-0 flex-col bg-white pt-3 pr-6 pl-6">
+        <aside
+          className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
+        >
           <div className="flex justify-between items-center">
             <p className="text-[20px] font-[600] gray-800">Site Catalogue</p>
-            <Button variant="ghost" className="border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600]">
+            <Button
+              variant="ghost"
+              onClick={() => setCollapsed((collapsed) => !collapsed)}
+              className="border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600]"
+            >
               <PanelRight size={24} />
             </Button>
           </div>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 overflow-y-auto">
+          <div
+            className={`mt-4 grid min-h-0 flex-1 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'} gap-x-6 gap-y-10 overflow-y-auto`}
+          >
             {sites.map((site) => (
               <div key={site.name}>
                 <div className="relative mb-2">
