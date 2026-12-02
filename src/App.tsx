@@ -19,36 +19,33 @@ function App() {
   return (
     <div className="flex h-svh flex-col overflow-hidden">
       <header className="flex h-[65px] w-full items-center bg-white px-4 border-b-[1px] border-gray-200 justify-between">
-        <div className="flex gap-5">
+        <div className="flex gap-5 items-center">
           <div className="gap-0.5">
             <Button
-              variant="ghost"
+              variant="gray-icon"
               size="icon"
               aria-label="Go back"
-              className="bg-white text-gray-400 hover:text-gray-500 text-[16px]"
             >
-              <ArrowLeft size={24} />
+              <ArrowLeft size={24}/>
             </Button>
             <Button
-              variant="ghost"
+              variant="gray-icon"
               size="icon"
               aria-label="Go forward"
-              className="bg-white text-gray-400 hover:text-gray-500 text-[16px]"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={24}/>
             </Button>
           </div>
 
-          <Button
-            className="bg-green-100 text-green-800 font-medium text-[16px]">
-            <Compass size={24} />
+          <Button variant="green-solid">
+            <Compass size={24}/>
             Home
           </Button>
         </div>
 
         <div>
-          <Button variant="ghost" className="text-[16px] text-green-800">
-            <Plus size={24} />
+          <Button variant="green-ghost">
+            <Plus size={24}/>
             Create a site
           </Button>
         </div>
@@ -61,9 +58,8 @@ function App() {
           <div className="flex justify-between items-center">
             <p className="text-[20px] font-[600] gray-800">Site Catalogue</p>
             <Button
-              variant="ghost"
+              variant="circular-icon"
               onClick={() => setCollapsed((collapsed) => !collapsed)}
-              className="border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600]"
             >
               <PanelRight size={24} />
             </Button>
@@ -84,7 +80,7 @@ function App() {
                     <p className="color-gray-700">0.0mm/hr</p>
                   </div>
 
-                  <Button variant="ghost">
+                  <Button variant="gray-icon">
                     <Bookmark size={24}/>
                   </Button>
                 </div>

@@ -9,18 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
-        outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        "green-solid":
+          "bg-green-100 text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100",
+        "green-ghost":
+          "text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100",
+        "gray-icon":
+          "text-gray-800 hover:[&_svg]:[stroke-width:2.75]",
+        "circular-icon":
+          "border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600] hover:shadow-[0px_0px_12px_0px_#00000033] active:bg-green-800 active:text-green-100"
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        default: "px-4 py-2 has-[>svg]:px-3",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
