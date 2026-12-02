@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  /* ForeSite brand colours */
+
+  --color-red-100: #f9d2d2;
+  --color-red-200: #f3a5a5;
+  --color-red-300: #ed7878;
+  --color-red-400: #e74b4b;
+  --color-red-500: #e11e1e;
+  --color-red-600: #b41818;
+  --color-red-700: #871212;
+  --color-red-800: #5a0c0c;
+  --color-red-900: #2d0606;
+
+  --color-orange-100: #fee1cd;
+  --color-orange-200: #fdc49b;
+  --color-orange-300: #fba66a;
+  --color-orange-400: #fa8938;
+  --color-orange-500: #f96b06;
+  --color-orange-600: #c75605;
+  --color-orange-700: #954004;
+  --color-orange-800: #642b02;
+  --color-orange-900: #321501;
+
+  --color-yellow-100: #fff9cc;
+  --color-yellow-200: #fff399;
+  --color-yellow-300: #ffed66;
+  --color-yellow-400: #ffe733;
+  --color-yellow-500: #ffe100;
+  --color-yellow-600: #ccb400;
+  --color-yellow-700: #998700;
+  --color-yellow-800: #665a00;
+  --color-yellow-900: #332d00;
+
+  --color-green-100: #daf1df;
+  --color-green-200: #b5e3bf;
+  --color-green-300: #90d59f;
+  --color-green-400: #6bc77e;
+  --color-green-500: #46b95e;
+  --color-green-600: #38944b;
+  --color-green-700: #2a6f39;
+  --color-green-800: #1c4a26;
+  --color-green-900: #0e2513;
+
+  --color-blue-100: #d1e3fa;
+  --color-blue-200: #a3c8f5;
+  --color-blue-300: #75acf0;
+  --color-blue-400: #4791eb;
+  --color-blue-500: #1a75e5;
+  --color-blue-600: #145eb8;
+  --color-blue-700: #0f468a;
+  --color-blue-800: #0a2e5a;
+  --color-blue-900: #05172e;
+
+  --color-brown-100: #f2e4d9;
+  --color-brown-200: #e5c9b3;
+  --color-brown-300: #d8ae8d;
+  --color-brown-400: #cb9367;
+  --color-brown-500: #be7841;
+  --color-brown-600: #986034;
+  --color-brown-700: #724827;
+  --color-brown-800: #4c301a;
+  --color-brown-900: #26180d;
+
+  --color-gray-0: #ffffff;
+  --color-gray-100: #e5e5e5;
+  --color-gray-200: #cccccc;
+  --color-gray-300: #b2b2b2;
+  --color-gray-400: #999999;
+  --color-gray-500: #808080;
+  --color-gray-600: #666666;
+  --color-gray-700: #4d4d4d;
+  --color-gray-800: #333333;
+  --color-gray-900: #1a1a1a;
+  --color-gray-1000: #000000;
+}
