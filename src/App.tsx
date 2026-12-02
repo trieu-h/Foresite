@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark } from 'lucide-react'
+import { Icon, type LatLngExpression } from 'leaflet'
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
+
+const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
+  20 + (Math.random() - 0.5) * 80,
+  (Math.random() - 0.5) * 300,
+])
 
 const sites = [
   { name: 'Site 1' },
@@ -51,7 +59,24 @@ function App() {
         </div>
       </header>
       <main className="flex min-h-0 flex-1">
-        <div className="flex-1 bg-black"></div>
+        <div className="flex-1">
+          <MapContainer
+            center={[20, 0]}
+            zoom={4}
+            minZoom={2}
+            className="h-full w-full"
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            {markers.map((position, index) => (
+              <Marker key={index} position={position}>
+                <Popup>Marker {index + 1}</Popup>
+              </Marker>
+            ))}
+          </MapContainer>
+        </div>
         <aside
           className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
         >
