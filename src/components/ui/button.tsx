@@ -8,15 +8,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         "green-solid":
-          "bg-green-100 text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100",
+          "bg-green-100 text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100 active:scale-90",
         "green-ghost":
-          "text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100",
+          "text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100 active:scale-90",
         "gray-icon":
-          "text-gray-800 hover:[&_svg]:[stroke-width:2.75]",
+          "text-gray-800 hover:[&_svg]:[stroke-width:2.75] active:scale-90",
         "circular-icon":
-          "bg-white border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600] hover:shadow-[0px_0px_12px_0px_#00000033] active:bg-green-800 active:text-green-100"
+          "bg-white border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600] hover:shadow-[0px_0px_12px_0px_#00000033] active:bg-green-800 active:text-green-100 active:scale-90",
+        "circular-green":
+          "bg-green-800 text-white rounded-[100px] w-[36px] h-[36px] hover:bg-green-900 active:scale-90"
       },
       size: {
         default: "px-4 py-2 has-[>svg]:px-3",
