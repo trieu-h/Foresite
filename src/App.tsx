@@ -6,6 +6,8 @@ import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
 import { Slider } from "@/components/ui/slider"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Label } from "@/components/ui/label"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -40,6 +42,7 @@ function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [maximized, setMaximized] = useState(false)
   const [zoom, setZoom] = useState(4)
+  const [basemap, setBasemap] = useState('satellite')
   const [map, setMap] = useState<LeafletMap | null>(null)
 
   useEffect(() => {
@@ -93,16 +96,38 @@ function App() {
             className="h-full w-full"
             whenReady={(map) => setMap(map)}
           >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
+            {basemap === 'satellite' ? (
+              <TileLayer
+                key="satellite"
+                attribution="Tiles &copy; Esri"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              />
+            ) : (
+              <TileLayer
+                key="streets"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+            )}
             {markers.map((position, index) => (
               <Marker key={index} position={position}>
                 <Popup>Marker {index + 1}</Popup>
               </Marker>
             ))}
           </MapContainer>
+
+          <div className="absolute bottom-3 left-3 flex gap-2.5 z-[9999] items-center bg-white p-4 rounded-3xl border">
+            <RadioGroup value={basemap} onValueChange={setBasemap} className="w-[90px]">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="r1" className="text-green-800 font-medium">Satellite</Label>
+                <RadioGroupItem value="satellite" id="r1" />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="r2" className="text-green-800 font-medium">Streets</Label>
+                <RadioGroupItem value="streets" id="r2" />
+              </div>
+            </RadioGroup>
+          </div>
 
           <div className="absolute bottom-3 right-3 flex gap-2.5 z-[9999] items-center">
             <div className="flex items-center gap-2 bg-white p-4 rounded-[100px]">
