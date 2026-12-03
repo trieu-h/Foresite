@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark, Maximize, Minimize } from 'lucide-react'
 import { Icon, type LatLngExpression } from 'leaflet'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,18 @@ const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
   (Math.random() - 0.5) * 60,
 ])
 
+function MapResizer() {
+  const map = useMap()
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+
+  return null
+}
+
 const sites = [
   { name: 'Site 1' },
   { name: 'Site 2' },
@@ -37,6 +49,7 @@ const sites = [
 
 function App() {
   const [collapsed, setCollapsed] = useState(false)
+  const [maximized, setMaximized] = useState(false)
 
   return (
     <div className="flex h-svh flex-col overflow-hidden">
@@ -73,13 +86,16 @@ function App() {
         </div>
       </header>
       <main className="flex min-h-0 flex-1">
-        <div className="flex-1">
+        <div className="flex-1 relative">
           <MapContainer
             center={[20, 0]}
             zoom={4}
             minZoom={2}
+            zoomControl={false}
+            attributionControl={false}
             className="h-full w-full"
           >
+            <MapResizer />
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -90,7 +106,13 @@ function App() {
               </Marker>
             ))}
           </MapContainer>
+
+          <Button variant="circular-icon" className="absolute bottom-3 right-3 z-[9999]" onClick={() => setMaximized((maximized) => !maximized)}>
+            { maximized ? <Minimize size={20}/> : <Maximize size={20}/> }
+          </Button>
         </div>
+
+        { !maximized ?
         <aside
           className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
         >
@@ -100,7 +122,7 @@ function App() {
               variant="circular-icon"
               onClick={() => setCollapsed((collapsed) => !collapsed)}
             >
-              <PanelRight size={24} />
+              <PanelRight size={20} />
             </Button>
           </div>
           <div
@@ -126,7 +148,9 @@ function App() {
               </div>
             ))}
           </div>
-        </aside>
+        </aside> :
+        null
+        }
       </main>
     </div>
   )
