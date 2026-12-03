@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark, Maximize, Minimize } from 'lucide-react'
-import { Icon, type LatLngExpression } from 'leaflet'
+import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark, Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react'
+import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
+import { Slider } from "@/components/ui/slider"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -24,18 +25,6 @@ const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
   (Math.random() - 0.5) * 60,
 ])
 
-function MapResizer() {
-  const map = useMap()
-
-  useEffect(() => {
-    const observer = new ResizeObserver(() => map.invalidateSize())
-    observer.observe(map.getContainer())
-    return () => observer.disconnect()
-  }, [map])
-
-  return null
-}
-
 const sites = [
   { name: 'Site 1' },
   { name: 'Site 2' },
@@ -50,6 +39,14 @@ const sites = [
 function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [maximized, setMaximized] = useState(false)
+  const [zoom, setZoom] = useState(4)
+  const [map, setMap] = useState<LeafletMap | null>(null)
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.target.invalidateSize())
+    if (map) observer.observe(map.target.getContainer())
+    return () => observer.disconnect()
+  }, [map])
 
   return (
     <div className="flex h-svh flex-col overflow-hidden">
@@ -89,13 +86,13 @@ function App() {
         <div className="flex-1 relative">
           <MapContainer
             center={[20, 0]}
-            zoom={4}
+            zoom={zoom}
             minZoom={2}
             zoomControl={false}
             attributionControl={false}
             className="h-full w-full"
+            whenReady={(map) => setMap(map)}
           >
-            <MapResizer />
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -107,9 +104,26 @@ function App() {
             ))}
           </MapContainer>
 
-          <Button variant="circular-icon" className="absolute bottom-3 right-3 z-[9999]" onClick={() => setMaximized((maximized) => !maximized)}>
-            { maximized ? <Minimize size={20}/> : <Maximize size={20}/> }
-          </Button>
+          <div className="absolute bottom-3 right-3 flex gap-2.5 z-[9999] items-center">
+            <div className="flex items-center gap-2 bg-white p-4 rounded-[100px]">
+              <ZoomOut size={20}/>
+              <Slider
+                className="w-32"
+                value={[zoom]}
+                min={2}
+                max={18}
+                step={1}
+                onValueChange={([zoom]) => {
+                  setZoom(zoom)
+                  map.target.setZoom(zoom);
+                }}
+              />
+              <ZoomIn size={20}/>
+            </div>
+            <Button variant="circular-icon" className="" onClick={() => setMaximized((maximized) => !maximized)}>
+              { maximized ? <Minimize size={20}/> : <Maximize size={20}/> }
+            </Button>
+          </div>
         </div>
 
         { !maximized ?
