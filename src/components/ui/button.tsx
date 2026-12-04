@@ -19,7 +19,9 @@ const buttonVariants = cva(
         "circular-green":
           "bg-green-800 text-white rounded-[100px] w-[36px] h-[36px] hover:bg-green-900 active:scale-90",
         "dual-button":
-          "bg-white text-green-800 hover:bg-green-300 active:scale-90 w-[54px] h-[54px] aria-pressed:bg-green-800 aria-pressed:text-white aria-pressed:hover:bg-green-800"
+          "bg-white text-green-800 hover:bg-green-300 active:scale-90 w-[54px] h-[54px] aria-pressed:bg-green-800 aria-pressed:text-white aria-pressed:hover:bg-green-800",
+        "pill":
+          "rounded-full text-neutral-900 font-medium transition-colors hover:bg-neutral-100 aria-pressed:bg-neutral-200 aria-pressed:hover:bg-neutral-200"
       },
       size: {
         default: "px-4 py-2 has-[>svg]:px-3",

@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { InputGroup, InputGroupInput, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from "@/components/ui/popover"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -41,12 +42,23 @@ const sites = [
   { name: 'Site 8' },
 ]
 
+const sortByOptions = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+  { value: 'forecasted', label: 'Recently Forecasted' },
+  { value: 'updated', label: 'Recently Updated' },
+  { value: 'viewed', label: 'Recently Viewed' },
+  { value: 'nearest', label: 'Nearest to you' },
+]
+
 function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [maximized, setMaximized] = useState(false)
   const [zoom, setZoom] = useState(4)
   const [basemap, setBasemap] = useState('satellite')
   const [option, setOption] = useState<'sort' | 'filter'>('sort')
+  const [sortBy, setSortBy] = useState('newest')
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [map, setMap] = useState<LeafletMap | null>(null)
 
   useEffect(() => {
@@ -132,22 +144,71 @@ function App() {
             </InputGroup>
 
             <ButtonGroup>
-              <Button
-                variant="dual-button"
-                aria-pressed={option === 'filter'}
-                onClick={() => setOption('filter')}
-                className="rounded-l-[100px]"
-              >
-                <SlidersHorizontal size={20}/>
-              </Button>
-              <Button
-                variant="dual-button"
-                aria-pressed={option === 'sort'}
-                onClick={() => setOption('sort')}
-                className="rounded-r-[100px]"
-              >
-                <LayoutGrid size={20}/>
-              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="dual-button"
+                    aria-pressed={option === 'filter'}
+                    onClick={() => setOption('filter')}
+                    className="rounded-l-[100px]"
+                  >
+                    <SlidersHorizontal size={20}/>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="center" sideOffset={8} className="w-72 rounded-2xl border-green-800/20 z-[9999]">
+                  <PopoverHeader>
+                    <PopoverTitle className="text-green-800">Filter Options</PopoverTitle>
+                    <PopoverDescription>Narrow down the sites you see.</PopoverDescription>
+                  </PopoverHeader>
+                  <div className="mt-3 text-sm text-green-800/60">Filter options go here.</div>
+                </PopoverContent>
+              </Popover>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="dual-button"
+                    aria-pressed={option === 'sort'}
+                    onClick={() => setOption('sort')}
+                    className="rounded-r-[100px]"
+                  >
+                    <LayoutGrid size={20}/>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" sideOffset={8} className="w-80 rounded-[24px] border-0 p-5 shadow-xl z-[9999]">
+                  <p className="text-xl font-semibold tracking-tight text-gray-800">Sort Options</p>
+
+                  <div className="mt-4 flex items-center gap-2">
+                    {(['asc', 'desc'] as const).map((order) => (
+                      <Button
+                        key={order}
+                        variant="pill"
+                        aria-pressed={sortOrder === order}
+                        onClick={() => setSortOrder(order)}
+                        className="py-1.5"
+                      >
+                        {order === 'asc' ? 'A-Z' : 'Z-A'}
+                      </Button>
+                    ))}
+                  </div>
+
+                  <div className="-mx-5 my-4 h-px bg-neutral-200" />
+
+                  <div className="flex flex-col gap-1">
+                    {sortByOptions.map((o) => (
+                      <Button
+                        key={o.value}
+                        variant="pill"
+                        aria-pressed={sortBy === o.value}
+                        onClick={() => setSortBy(o.value)}
+                        className="self-start text-[15px]"
+                      >
+                        {o.label}
+                      </Button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </ButtonGroup>
           </div>
 
