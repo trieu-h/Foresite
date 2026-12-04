@@ -175,7 +175,7 @@ function App() {
                     <LayoutGrid size={20}/>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" sideOffset={8} className="w-80 rounded-[24px] border-0 p-5 shadow-xl z-[9999]">
+                <PopoverContent align="end" sideOffset={8} className="w-fit rounded-[24px] border-0 p-5 shadow-xl z-[9999]">
                   <p className="text-xl font-semibold tracking-tight text-gray-800">Sort Options</p>
 
                   <div className="mt-4 flex items-center gap-2">
