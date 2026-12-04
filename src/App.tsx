@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark,
   Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon, SlidersHorizontal, LayoutGrid } from 'lucide-react'
 import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
 import { Slider } from "@/components/ui/slider"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-import { InputGroup, InputGroupInput, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
+import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group'
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from "@/components/ui/popover"
 
