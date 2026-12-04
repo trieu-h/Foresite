@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark, Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark,
+  Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon, SlidersHorizontal, LayoutGrid } from 'lucide-react'
 import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
@@ -9,6 +10,7 @@ import { Slider } from "@/components/ui/slider"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { InputGroup, InputGroupInput, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
+import { ButtonGroup } from "@/components/ui/button-group"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -44,6 +46,7 @@ function App() {
   const [maximized, setMaximized] = useState(false)
   const [zoom, setZoom] = useState(4)
   const [basemap, setBasemap] = useState('satellite')
+  const [option, setOption] = useState<'sort' | 'filter'>('sort')
   const [map, setMap] = useState<LeafletMap | null>(null)
 
   useEffect(() => {
@@ -117,16 +120,35 @@ function App() {
             ))}
           </MapContainer>
 
-          <div className="absolute z-[9999] left-[50%] translate-x-[-50%] top-3">
+          <div className="absolute z-[9999] left-[50%] translate-x-[-50%] top-3 flex gap-3">
             <InputGroup className="bg-white h-[54px] w-[600px] rounded-[100px]">
               <InputGroupAddon className="text-green-800"><SearchIcon size={20} strokeWidth={2}/></InputGroupAddon>
               <InputGroupInput placeholder="Search for a site" className="md:text-[16px]"/>
               <InputGroupAddon align="inline-end">
                 <Button variant="circular-green">
-                  <ArrowRight strokeWidth={2}/>
+                  <ArrowRight strokeWidth={2} size={20}/>
                 </Button>
               </InputGroupAddon>
             </InputGroup>
+
+            <ButtonGroup>
+              <Button
+                variant="dual-button"
+                aria-pressed={option === 'filter'}
+                onClick={() => setOption('filter')}
+                className="rounded-l-[100px]"
+              >
+                <SlidersHorizontal size={20}/>
+              </Button>
+              <Button
+                variant="dual-button"
+                aria-pressed={option === 'sort'}
+                onClick={() => setOption('sort')}
+                className="rounded-r-[100px]"
+              >
+                <LayoutGrid size={20}/>
+              </Button>
+            </ButtonGroup>
           </div>
 
           <div className="absolute bottom-3 left-3 flex gap-2.5 z-[9999] items-center bg-white p-4 rounded-3xl border">
