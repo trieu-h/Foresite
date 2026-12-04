@@ -1,9 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
   /* ForeSite brand colours */
+
+  --font-sans: "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-red-100: #f9d2d2;
   --color-red-200: #f3a5a5;
