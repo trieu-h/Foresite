@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type Dispatch, type SetStateAction } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
@@ -25,16 +25,24 @@ function isSameDay(a: Date, b: Date) {
   )
 }
 
-function FilterOptions() {
-  const [saved, setSaved] = useState(false)
-  const [uploaded, setUploaded] = useState(false)
-  const [dateEnabled, setDateEnabled] = useState(false)
-  const [start, setStart] = useState<Date | null>(null)
-  const [end, setEnd] = useState<Date | null>(null)
-  const [view, setView] = useState(() => {
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth(), 1)
-  })
+export type FilterOptionsState = {
+  saved: boolean
+  uploaded: boolean
+  dateEnabled: boolean
+  start: Date | null
+  end: Date | null
+  view: Date
+}
+
+type FilterOptionsProps = {
+  value: FilterOptionsState
+  onChange: Dispatch<SetStateAction<FilterOptionsState>>
+}
+
+function FilterOptions({ value, onChange }: FilterOptionsProps) {
+  const { saved, uploaded, dateEnabled, start, end, view } = value
+  const update = (patch: Partial<FilterOptionsState>) =>
+    onChange((prev) => ({ ...prev, ...patch }))
 
   const year = view.getFullYear()
   const month = view.getMonth()
@@ -54,21 +62,19 @@ function FilterOptions() {
   }
 
   const changeMonth = (delta: number) => {
-    setView(new Date(year, month + delta, 1))
+    update({ view: new Date(year, month + delta, 1) })
   }
 
   const selectDay = (date: Date) => {
     if (!start || (start && end)) {
-      setStart(date)
-      setEnd(null)
+      update({ start: date, end: null })
       return
     }
     if (date.getTime() < start.getTime()) {
-      setStart(date)
-      setEnd(null)
+      update({ start: date, end: null })
       return
     }
-    setEnd(date)
+    update({ end: date })
   }
 
   return (
@@ -79,14 +85,14 @@ function FilterOptions() {
         <Button
           variant="pill"
           aria-pressed={saved}
-          onClick={() => setSaved((value) => !value)}
+          onClick={() => update({ saved: !saved })}
         >
           Saved
         </Button>
         <Button
           variant="pill"
           aria-pressed={uploaded}
-          onClick={() => setUploaded((value) => !value)}
+          onClick={() => update({ uploaded: !uploaded })}
         >
           Uploaded
         </Button>
@@ -96,7 +102,7 @@ function FilterOptions() {
 
       <button
         type="button"
-        onClick={() => setDateEnabled((value) => !value)}
+        onClick={() => update({ dateEnabled: !dateEnabled })}
         className={cn(
           'group flex w-full items-center justify-between rounded-lg p-2 rounded-[100px] text-left transition-colors',
           dateEnabled ? 'bg-gray-100' : 'hover:bg-gray-300'

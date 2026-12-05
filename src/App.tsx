@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, Compass, Plus, PanelRight, ArrowUpRight, Bookmark,
+  ArrowLeft, ArrowRight, Compass, Plus,
   Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon, SlidersHorizontal, LayoutGrid
 } from 'lucide-react'
 import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
@@ -14,7 +14,9 @@ import { Label } from "@/components/ui/label"
 import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group'
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { FilterOptions } from "@/components/filter-options"
+import { FilterOptions, type FilterOptionsState } from "@/components/filter-options"
+import { SortOptions } from "@/components/sort-options"
+import { SiteCatalogue } from "@/components/site-catalogue"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -34,36 +36,26 @@ const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
   (Math.random() - 0.5) * 60,
 ])
 
-const sites = [
-  { name: 'Site 1' },
-  { name: 'Site 2' },
-  { name: 'Site 3' },
-  { name: 'Site 4' },
-  { name: 'Site 5' },
-  { name: 'Site 6' },
-  { name: 'Site 7' },
-  { name: 'Site 8' },
-]
-
-const sortByOptions = [
-  { value: 'newest', label: 'Newest' },
-  { value: 'oldest', label: 'Oldest' },
-  { value: 'forecasted', label: 'Recently Forecasted' },
-  { value: 'updated', label: 'Recently Updated' },
-  { value: 'viewed', label: 'Recently Viewed' },
-  { value: 'nearest', label: 'Nearest to you' },
-]
-
 type MapReadyEvent = { target: LeafletMap }
 
 function App() {
-  const [collapsed, setCollapsed] = useState(false)
   const [maximized, setMaximized] = useState(false)
   const [zoom, setZoom] = useState(4)
   const [basemap, setBasemap] = useState('satellite')
   const [option, setOption] = useState<'sort' | 'filter' | null>(null)
   const [sortBy, setSortBy] = useState('newest')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
+  const [filters, setFilters] = useState<FilterOptionsState>(() => {
+    const now = new Date()
+    return {
+      saved: false,
+      uploaded: false,
+      dateEnabled: false,
+      start: null,
+      end: null,
+      view: new Date(now.getFullYear(), now.getMonth(), 1),
+    }
+  })
   const [map, setMap] = useState<MapReadyEvent | null>(null)
 
   useEffect(() => {
@@ -148,65 +140,46 @@ function App() {
             </InputGroup>
 
             <ButtonGroup>
-              <Popover>
+              <Popover
+                onOpenChange={(open) =>
+                  setOption((prev) => (open ? 'filter' : prev === 'filter' ? null : prev))
+                }
+              >
                 <PopoverTrigger asChild>
                   <Button
                     variant="dual-button"
                     aria-pressed={option === 'filter'}
-                    onClick={() => setOption(option === 'filter' ? null : 'filter')}
                     className="rounded-l-[100px]"
                   >
                     <SlidersHorizontal size={20} />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="center" sideOffset={8} className="w-fit min-w-[280px] rounded-[24px] border-0 p-3 shadow-xl z-overlay">
-                  <FilterOptions />
+                  <FilterOptions value={filters} onChange={setFilters} />
                 </PopoverContent>
               </Popover>
 
-              <Popover>
+              <Popover
+                onOpenChange={(open) =>
+                  setOption((prev) => (open ? 'sort' : prev === 'sort' ? null : prev))
+                }
+              >
                 <PopoverTrigger asChild>
                   <Button
                     variant="dual-button"
                     aria-pressed={option === 'sort'}
-                    onClick={() => setOption(option === 'sort' ? null : 'sort')}
                     className="rounded-r-[100px]"
                   >
                     <LayoutGrid size={20} />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="end" sideOffset={8} className="w-fit rounded-[24px] border-0 p-3 shadow-xl z-overlay">
-                  <p className="text-[16px] font-semibold tracking-tight text-gray-800">Sort Options</p>
-
-                  <div className="mt-5 flex items-center gap-2">
-                    {(['asc', 'desc'] as const).map((order) => (
-                      <Button
-                        key={order}
-                        variant="pill"
-                        aria-pressed={sortOrder === order}
-                        onClick={() => setSortOrder(order)}
-                        className="py-1.5"
-                      >
-                        {order === 'asc' ? 'A-Z' : 'Z-A'}
-                      </Button>
-                    ))}
-                  </div>
-
-                  <div className="-mx-3 my-4 h-px bg-gray-100" />
-
-                  <div className="flex flex-col gap-1">
-                    {sortByOptions.map((o) => (
-                      <Button
-                        key={o.value}
-                        variant="pill"
-                        aria-pressed={sortBy === o.value}
-                        onClick={() => setSortBy(o.value)}
-                        className="self-start"
-                      >
-                        {o.label}
-                      </Button>
-                    ))}
-                  </div>
+                  <SortOptions
+                    sortBy={sortBy}
+                    sortOrder={sortOrder}
+                    onSortByChange={setSortBy}
+                    onSortOrderChange={setSortOrder}
+                  />
                 </PopoverContent>
               </Popover>
             </ButtonGroup>
@@ -259,46 +232,7 @@ function App() {
           </div>
         </div>
 
-        {
-          !maximized ?
-            <aside
-              className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
-            >
-              <div className="flex justify-between items-center">
-                <p className="text-[20px] font-[600] text-gray-800">Site Catalogue</p>
-                <Button
-                  variant="circular-icon"
-                  onClick={() => setCollapsed((collapsed) => !collapsed)}
-                >
-                  <PanelRight size={20} />
-                </Button>
-              </div>
-              <div
-                className={`mt-4 grid min-h-0 flex-1 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'} gap-x-6 gap-y-10 overflow-y-auto`}
-              >
-                {sites.map((site) => (
-                  <div key={site.name}>
-                    <div className="relative mb-2">
-                      <div className="bg-green-100 rounded-[9.6px] h-[128px]" />
-                      <ArrowUpRight className="absolute right-2 top-2" />
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <div className="flex flex-col">
-                        <p className="font-[600] text-xl">{site.name}</p>
-                        <p className="text-gray-700">50.989, -114.145</p>
-                        <p className="text-gray-700">0.0mm/hr</p>
-                      </div>
-
-                      <Button variant="gray-icon">
-                        <Bookmark size={24} />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </aside> :
-            null
-        }
+        {!maximized && <SiteCatalogue />}
       </main >
     </div >
   )
