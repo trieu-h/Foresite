@@ -13,7 +13,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group'
 import { ButtonGroup } from "@/components/ui/button-group"
-import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from "@/components/ui/popover"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { FilterOptions } from "@/components/filter-options"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -60,7 +61,7 @@ function App() {
   const [maximized, setMaximized] = useState(false)
   const [zoom, setZoom] = useState(4)
   const [basemap, setBasemap] = useState('satellite')
-  const [option, setOption] = useState<'sort' | 'filter'>('sort')
+  const [option, setOption] = useState<'sort' | 'filter' | null>(null)
   const [sortBy, setSortBy] = useState('newest')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [map, setMap] = useState<MapReadyEvent | null>(null)
@@ -79,14 +80,12 @@ function App() {
           <div className="flex gap-0.5">
             <Button
               variant="gray-icon"
-              size="icon"
               aria-label="Go back"
             >
               <ArrowLeft size={24} />
             </Button>
             <Button
               variant="gray-icon"
-              size="icon"
               aria-label="Go forward"
             >
               <ArrowRight size={24} />
@@ -154,18 +153,14 @@ function App() {
                   <Button
                     variant="dual-button"
                     aria-pressed={option === 'filter'}
-                    onClick={() => setOption('filter')}
+                    onClick={() => setOption(option === 'filter' ? null : 'filter')}
                     className="rounded-l-[100px]"
                   >
                     <SlidersHorizontal size={20} />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="center" sideOffset={8} className="w-72 rounded-2xl border-green-800/20 z-overlay">
-                  <PopoverHeader>
-                    <PopoverTitle className="text-green-800">Filter Options</PopoverTitle>
-                    <PopoverDescription>Narrow down the sites you see.</PopoverDescription>
-                  </PopoverHeader>
-                  <div className="mt-3 text-sm text-green-800/60">Filter options go here.</div>
+                <PopoverContent align="center" sideOffset={8} className="w-fit min-w-[280px] rounded-[24px] border-0 p-3 shadow-xl z-overlay">
+                  <FilterOptions />
                 </PopoverContent>
               </Popover>
 
@@ -174,16 +169,16 @@ function App() {
                   <Button
                     variant="dual-button"
                     aria-pressed={option === 'sort'}
-                    onClick={() => setOption('sort')}
+                    onClick={() => setOption(option === 'sort' ? null : 'sort')}
                     className="rounded-r-[100px]"
                   >
                     <LayoutGrid size={20} />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" sideOffset={8} className="w-fit rounded-[24px] border-0 p-5 shadow-xl z-overlay">
-                  <p className="text-xl font-semibold tracking-tight text-gray-800">Sort Options</p>
+                <PopoverContent align="end" sideOffset={8} className="w-fit rounded-[24px] border-0 p-3 shadow-xl z-overlay">
+                  <p className="text-[16px] font-semibold tracking-tight text-gray-800">Sort Options</p>
 
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-5 flex items-center gap-2">
                     {(['asc', 'desc'] as const).map((order) => (
                       <Button
                         key={order}
@@ -197,7 +192,7 @@ function App() {
                     ))}
                   </div>
 
-                  <div className="-mx-5 my-4 h-px bg-gray-100" />
+                  <div className="-mx-3 my-4 h-px bg-gray-100" />
 
                   <div className="flex flex-col gap-1">
                     {sortByOptions.map((o) => (
@@ -206,7 +201,7 @@ function App() {
                         variant="pill"
                         aria-pressed={sortBy === o.value}
                         onClick={() => setSortBy(o.value)}
-                        className="self-start text-[15px]"
+                        className="self-start"
                       >
                         {o.label}
                       </Button>
@@ -232,7 +227,13 @@ function App() {
 
           <div className="absolute bottom-3 right-3 flex gap-2.5 z-overlay items-center">
             <div className="flex items-center gap-2 bg-white p-4 rounded-[100px]">
-              <ZoomOut size={20} />
+              <Button variant="ghost-icon" onClick={() => {
+                setZoom(zoom - 1)
+                map?.target.setZoom(zoom - 1)
+              }}>
+                <ZoomOut size={20} />
+              </Button>
+
               <Slider
                 className="w-32"
                 value={[zoom]}
@@ -244,7 +245,13 @@ function App() {
                   map?.target.setZoom(zoom)
                 }}
               />
-              <ZoomIn size={20} />
+
+              <Button variant="ghost-icon" onClick={() => {
+                setZoom(zoom + 1)
+                map?.target.setZoom(zoom + 1)
+              }}>
+                <ZoomIn size={20} />
+              </Button>
             </div>
             <Button variant="circular-icon" onClick={() => setMaximized((maximized) => !maximized)}>
               {maximized ? <Minimize size={20} /> : <Maximize size={20} />}
@@ -252,47 +259,48 @@ function App() {
           </div>
         </div>
 
-        {!maximized ?
-          <aside
-            className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
-          >
-            <div className="flex justify-between items-center">
-              <p className="text-[20px] font-[600] text-gray-800">Site Catalogue</p>
-              <Button
-                variant="circular-icon"
-                onClick={() => setCollapsed((collapsed) => !collapsed)}
-              >
-                <PanelRight size={20} />
-              </Button>
-            </div>
-            <div
-              className={`mt-4 grid min-h-0 flex-1 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'} gap-x-6 gap-y-10 overflow-y-auto`}
+        {
+          !maximized ?
+            <aside
+              className={`flex min-h-0 shrink-0 flex-col bg-white pt-3 pr-6 pl-6 ${collapsed ? 'w-[276px]' : 'w-[552px]'}`}
             >
-              {sites.map((site) => (
-                <div key={site.name}>
-                  <div className="relative mb-2">
-                    <div className="bg-green-100 rounded-[9.6px] h-[128px]" />
-                    <ArrowUpRight className="absolute right-2 top-2" />
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="flex flex-col">
-                      <p className="font-[600] text-xl">{site.name}</p>
-                      <p className="text-gray-700">50.989, -114.145</p>
-                      <p className="text-gray-700">0.0mm/hr</p>
+              <div className="flex justify-between items-center">
+                <p className="text-[20px] font-[600] text-gray-800">Site Catalogue</p>
+                <Button
+                  variant="circular-icon"
+                  onClick={() => setCollapsed((collapsed) => !collapsed)}
+                >
+                  <PanelRight size={20} />
+                </Button>
+              </div>
+              <div
+                className={`mt-4 grid min-h-0 flex-1 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'} gap-x-6 gap-y-10 overflow-y-auto`}
+              >
+                {sites.map((site) => (
+                  <div key={site.name}>
+                    <div className="relative mb-2">
+                      <div className="bg-green-100 rounded-[9.6px] h-[128px]" />
+                      <ArrowUpRight className="absolute right-2 top-2" />
                     </div>
+                    <div className="flex justify-between items-center">
+                      <div className="flex flex-col">
+                        <p className="font-[600] text-xl">{site.name}</p>
+                        <p className="text-gray-700">50.989, -114.145</p>
+                        <p className="text-gray-700">0.0mm/hr</p>
+                      </div>
 
-                    <Button variant="gray-icon">
-                      <Bookmark size={24} />
-                    </Button>
+                      <Button variant="gray-icon">
+                        <Bookmark size={24} />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </aside> :
-          null
+                ))}
+              </div>
+            </aside> :
+            null
         }
-      </main>
-    </div>
+      </main >
+    </div >
   )
 }
 

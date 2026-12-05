@@ -23,13 +23,17 @@ const buttonVariants = cva(
         "dual-button":
           "bg-white text-green-800 hover:bg-green-300 active:scale-90 w-[54px] h-[54px] aria-pressed:bg-green-800 aria-pressed:text-white aria-pressed:hover:bg-green-800",
         "pill":
-          "rounded-full text-gray-800 font-medium transition-colors hover:bg-gray-100/60 aria-pressed:bg-gray-100 aria-pressed:hover:bg-gray-100"
+          "rounded-full text-gray-800 font-medium text-[16px] transition-colors hover:bg-gray-300 aria-pressed:bg-gray-100 aria-pressed:hover:bg-gray-300",
+        "ghost-icon":
+          "rounded-full text-green-800 transition-colors hover:bg-gray-300 size-7"
       },
       size: {
         default: "px-4 py-2 has-[>svg]:px-3",
-        icon: "size-9",
       },
     },
+    compoundVariants: [
+      { variant: "pill", class: "p-2" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
