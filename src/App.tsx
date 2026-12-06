@@ -4,7 +4,7 @@ import {
   Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon, SlidersHorizontal, LayoutGrid
 } from 'lucide-react'
 import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { FilterOptions, type FilterOptionsState } from "@/components/filter-options"
 import { SortOptions } from "@/components/sort-options"
 import { SiteCatalogue } from "@/components/site-catalogue"
+import { ClusteredMarkers } from "@/components/clustered-markers"
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -121,11 +122,7 @@ function App() {
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
             )}
-            {markers.map((position, index) => (
-              <Marker key={index} position={position}>
-                <Popup>Marker {index + 1}</Popup>
-              </Marker>
-            ))}
+            <ClusteredMarkers markers={markers} />
           </MapContainer>
 
           <div className="absolute z-overlay left-[50%] translate-x-[-50%] top-3 flex gap-3">
