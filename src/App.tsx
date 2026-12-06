@@ -4,7 +4,7 @@ import {
   Maximize, Minimize, ZoomIn, ZoomOut, SearchIcon, SlidersHorizontal, LayoutGrid
 } from 'lucide-react'
 import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
-import { MapContainer, TileLayer } from 'react-leaflet'
+import { MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,16 @@ const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
 ])
 
 type MapReadyEvent = { target: LeafletMap }
+type MapHookProps = { setZoom: React.Dispatch<React.SetStateAction<number>> }
+
+function MapHook({ setZoom }: MapHookProps) {
+  const map = useMapEvents({
+    zoomend: (e) => {
+      setZoom(map.getZoom())
+    },
+  })
+  return null
+}
 
 function App() {
   const [maximized, setMaximized] = useState(false)
@@ -98,7 +108,7 @@ function App() {
           </Button>
         </div>
       </header>
-      <main className="flex min-h-0 flex-1">
+      <main className="flex min-h-1 flex-1">
         <div className="flex-1 relative">
           <MapContainer
             center={[20, 0]}
@@ -123,6 +133,7 @@ function App() {
               />
             )}
             <ClusteredMarkers markers={markers} />
+            <MapHook setZoom={setZoom} />
           </MapContainer>
 
           <div className="absolute z-overlay left-[50%] translate-x-[-50%] top-3 flex gap-3">

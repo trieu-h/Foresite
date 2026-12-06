@@ -83,6 +83,26 @@
   z-index: 9999;
 }
 
+.cluster-hover-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cluster-hover-popup .leaflet-popup-content {
+  width: 238px !important;
+  margin: 0;
+  line-height: 1;
+
+  & p {
+    margin: unset;
+  }
+}
+
+.cluster-hover-popup .leaflet-popup-tip-container {
+  display: none;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
