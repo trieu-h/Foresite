@@ -1,11 +1,13 @@
 import { ZoomIn, ZoomOut } from 'lucide-react'
 import { useId } from 'react'
-import { RadioRow } from '@/features/site-detail/components/primitives'
+
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700'
 
 export type Basemap = 'satellite' | 'streets'
 
-export const ZOOM_MIN = 10
-export const ZOOM_MAX = 18
+const ZOOM_MIN = 10
+const ZOOM_MAX = 18
 
 export function BasemapCard({
   basemap,
@@ -22,30 +24,31 @@ export function BasemapCard({
       aria-label="Basemap"
       className={`w-[122px] rounded-2xl bg-white px-3 py-2 shadow-lg shadow-black/10 ${className}`}
     >
-      <RadioRow
-        name="basemap"
-        value="satellite"
-        checked={basemap === 'satellite'}
-        onChange={(value) => onBasemapChange(value as Basemap)}
-        alwaysGreen
-      >
-        Satellite
-      </RadioRow>
-      <RadioRow
-        name="basemap"
-        value="streets"
-        checked={basemap === 'streets'}
-        onChange={(value) => onBasemapChange(value as Basemap)}
-        alwaysGreen
-      >
-        Streets
-      </RadioRow>
+      <label className="flex h-7 cursor-pointer items-center justify-between gap-3">
+        <span className="text-[15px] text-green-800">Satellite</span>
+        <input
+          type="radio"
+          name="basemap"
+          value="satellite"
+          checked={basemap === 'satellite'}
+          onChange={() => onBasemapChange('satellite')}
+          className={`size-4 shrink-0 appearance-none rounded-full border-2 border-green-800 checked:border-green-800 checked:bg-green-800 ${FOCUS}`}
+        />
+      </label>
+      <label className="flex h-7 cursor-pointer items-center justify-between gap-3">
+        <span className="text-[15px] text-green-800">Streets</span>
+        <input
+          type="radio"
+          name="basemap"
+          value="streets"
+          checked={basemap === 'streets'}
+          onChange={() => onBasemapChange('streets')}
+          className={`size-4 shrink-0 appearance-none rounded-full border-2 border-green-800 checked:border-green-800 checked:bg-green-800 ${FOCUS}`}
+        />
+      </label>
     </div>
   )
 }
-
-const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700'
 
 export function ZoomCard({
   zoom,

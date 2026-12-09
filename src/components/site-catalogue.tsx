@@ -1,19 +1,14 @@
 import { useState } from 'react'
 import { ArrowUpRight, Bookmark, PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import type { Site } from '@/app';
 
-const sites = [
-  { name: 'Site 1' },
-  { name: 'Site 2' },
-  { name: 'Site 3' },
-  { name: 'Site 4' },
-  { name: 'Site 5' },
-  { name: 'Site 6' },
-  { name: 'Site 7' },
-  { name: 'Site 8' },
-]
+type SiteCatalogueProps = {
+  onSelectSite: (site: Site) => void
+  sites: Site[]
+}
 
-function SiteCatalogue() {
+function SiteCatalogue({ onSelectSite, sites }: SiteCatalogueProps) {
   const [collapsed, setCollapsed] = useState(false)
 
   return (
@@ -34,16 +29,25 @@ function SiteCatalogue() {
       >
         {sites.map((site) => (
           <div key={site.name}>
-            <div className="relative mb-2">
+            <button
+              type="button"
+              onClick={() => onSelectSite(site)}
+              aria-label={`View ${site.name}`}
+              className="relative mb-2 block w-full"
+            >
               <div className="bg-green-100 rounded-[9.6px] h-[128px]" />
               <ArrowUpRight className="absolute right-2 top-2" />
-            </div>
+            </button>
             <div className="flex justify-between items-center">
-              <div className="flex flex-col">
+              <button
+                type="button"
+                onClick={() => onSelectSite(site)}
+                className="flex flex-col text-left"
+              >
                 <p className="font-[600] text-xl">{site.name}</p>
-                <p className="text-gray-700">50.989, -114.145</p>
+                <p className="text-gray-700">{site.lat.toFixed(3)}, {site.lng.toFixed(3)}</p>
                 <p className="text-gray-700">0.0mm/hr</p>
-              </div>
+              </button>
 
               <Button variant="gray-icon">
                 <Bookmark size={24} />
@@ -57,3 +61,4 @@ function SiteCatalogue() {
 }
 
 export { SiteCatalogue }
+export type { Site }

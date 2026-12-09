@@ -1,4 +1,4 @@
-// TEMP: swap for the shared header once Trieu extracts one out of App.tsx.
+// TEMP: swap for the shared header once Trieu extracts one out of app.tsx.
 import { ArrowLeft, ArrowRight, Bookmark, ChartColumn, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 

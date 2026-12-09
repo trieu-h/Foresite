@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Icon, type LatLngExpression, type Map as LeafletMap } from 'leaflet'
-import { MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
+import { useEffect, useRef, useState } from 'react'
+import {
+  Icon,
+  imageOverlay,
+  latLngBounds,
+  type ImageOverlay,
+  type Map as LeafletMap,
+} from 'leaflet'
+import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react'
 import markerIcon from '@/assets/marker.svg'
 import 'leaflet/dist/leaflet.css'
@@ -9,6 +15,7 @@ import { Slider } from '@/components/ui/slider'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { ClusteredMarkers } from '@/components/clustered-markers'
+import { OVERLAY_FADE_T_HA, tierFor, type PredictionResult, type Site } from '@/app'
 
 delete (Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl
@@ -23,10 +30,75 @@ Icon.Default.mergeOptions({
   shadowRetinaUrl: undefined,
 })
 
-const markers: LatLngExpression[] = Array.from({ length: 12 }, () => [
-  20 + (Math.random() - 0.5) * 40,
-  (Math.random() - 0.5) * 60,
-])
+const SITE_ZOOM = 14
+
+function rgbOf(hex: string): [number, number, number] {
+  const value = Number.parseInt(hex.slice(1), 16)
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
+}
+
+function paintOverlay(canvas: HTMLCanvasElement, result: PredictionResult): void {
+  canvas.width = result.cols
+  canvas.height = result.rows
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  const image = ctx.createImageData(result.cols, result.rows)
+  for (let i = 0; i < result.cells.length; i++) {
+    const { soilLoss } = result.cells[i]
+    const tier = tierFor(soilLoss)
+    const [r, g, b] = rgbOf(tier.color)
+    const fade = Math.min(1, soilLoss / OVERLAY_FADE_T_HA)
+    const offset = i * 4
+    image.data[offset] = r
+    image.data[offset + 1] = g
+    image.data[offset + 2] = b
+    image.data[offset + 3] = Math.round(255 * tier.overlayAlpha * fade)
+  }
+  ctx.putImageData(image, 0, 0)
+}
+
+function RiskOverlay({ result }: { result: PredictionResult | null }) {
+  const map = useMap()
+  const overlayRef = useRef<ImageOverlay | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    if (!result || result.cells.length === 0) {
+      overlayRef.current?.remove()
+      overlayRef.current = null
+      return
+    }
+
+    canvasRef.current ??= document.createElement('canvas')
+    paintOverlay(canvasRef.current, result)
+    const bounds = latLngBounds(
+      [result.bounds.south, result.bounds.west],
+      [result.bounds.north, result.bounds.east],
+    )
+    const url = canvasRef.current.toDataURL()
+
+    if (overlayRef.current) {
+      overlayRef.current.setBounds(bounds)
+      overlayRef.current.setUrl(url)
+      return
+    }
+
+    overlayRef.current = imageOverlay(url, bounds, {
+      opacity: 0.9,
+      interactive: false,
+    }).addTo(map)
+  }, [map, result])
+
+  useEffect(() => {
+    return () => {
+      overlayRef.current?.remove()
+      overlayRef.current = null
+    }
+  }, [map])
+
+  return null
+}
 
 type MapHookProps = { setZoom: React.Dispatch<React.SetStateAction<number>> }
 
@@ -55,10 +127,21 @@ function MapHook({ setZoom }: MapHookProps) {
 
 type MapViewProps = {
   maximized: boolean
+  focus: { lat: number; lng: number } | null
   onToggleMaximize: () => void
+  sites: Site[]
+  onSelectSite: (site: Site) => void
+  result: PredictionResult | null
 }
 
-function MapView({ maximized, onToggleMaximize }: MapViewProps) {
+function MapView({
+  maximized,
+  focus,
+  onToggleMaximize,
+  sites,
+  onSelectSite,
+  result,
+}: MapViewProps) {
   const [map, setMap] = useState<LeafletMap | null>(null)
   const [zoom, setZoom] = useState(4)
   const [basemap, setBasemap] = useState('satellite')
@@ -67,6 +150,11 @@ function MapView({ maximized, onToggleMaximize }: MapViewProps) {
     setZoom(nextZoom)
     map?.setZoom(nextZoom)
   }
+
+  useEffect(() => {
+    if (!map || !focus) return
+    map.flyTo([focus.lat, focus.lng], SITE_ZOOM)
+  }, [map, focus])
 
   return (
     <>
@@ -92,7 +180,8 @@ function MapView({ maximized, onToggleMaximize }: MapViewProps) {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
         )}
-        <ClusteredMarkers markers={markers} />
+        <RiskOverlay result={result} />
+        <ClusteredMarkers sites={sites} onSelectSite={onSelectSite} />
         <MapHook setZoom={setZoom} />
       </MapContainer>
 
