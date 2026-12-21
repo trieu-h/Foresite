@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import L from '@/lib/leaflet'
-import { type LatLngExpression } from 'leaflet'
 import { useMap } from 'react-leaflet'
 import { createRoot } from 'react-dom/client'
 import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group'
@@ -9,9 +8,11 @@ import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { cn } from 'cn';
+import type { Site } from './site-catalogue';
 
 type ClusteredMarkersProps = {
-  markers: LatLngExpression[]
+  sites: Site[]
+  onSelectSite: (site: Site) => void
 }
 
 type ClusterMouseEvent = Omit<L.LeafletMouseEvent, 'layer'> & { layer: L.MarkerCluster }
@@ -42,7 +43,7 @@ const SITE_ITEM_HEIGHT = 65;
 const OFFSET_Y = 30;
 let popup: L.Popup;
 
-function ClusteredMarkers({ markers }: ClusteredMarkersProps) {
+function ClusteredMarkers({ sites, onSelectSite }: ClusteredMarkersProps) {
   const map = useMap()
 
   useEffect(() => {
@@ -117,9 +118,11 @@ function ClusteredMarkers({ markers }: ClusteredMarkersProps) {
     group.on('clustermouseover', openPopup)
     group.on('clustermouseout', scheduleClose)
 
-    const layers = markers.map((position, index) =>
-      L.marker(position).bindPopup(`Marker ${index + 1}`)
-    )
+    const layers = sites.map((s) => {
+      const marker = L.marker([s.lat, s.lng])
+      marker.on('click', () => onSelectSite(s))
+      return marker
+    })
     group.addLayers(layers)
     map.addLayer(group)
 
@@ -129,7 +132,7 @@ function ClusteredMarkers({ markers }: ClusteredMarkersProps) {
       group.clearLayers()
       map.closePopup(popup)
     }
-  }, [map, markers])
+  }, [map, sites])
 
   return null
 }

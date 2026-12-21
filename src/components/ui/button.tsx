@@ -16,6 +16,8 @@ const buttonVariants = cva(
           "text-green-800 text-[16px] font-medium hover:bg-green-300 active:bg-green-900 active:text-green-100 active:scale-90",
         "gray-icon":
           "text-gray-800 hover:[&_svg]:[stroke-width:2.75] active:scale-90",
+        "gray-button-2":
+          "shrink-0 rounded-full text-gray-400 hover:text-gray-600",
         "circular-icon":
           "bg-white border border-gray-200 p-4 rounded-full w-[54px] h-[54px] text-green-800 font-[600] hover:shadow-[0px_0px_12px_0px_#00000033] active:bg-green-800 active:text-green-100 active:scale-90",
         "circular-green":
@@ -29,10 +31,12 @@ const buttonVariants = cva(
       },
       size: {
         default: "px-4 py-2 has-[>svg]:px-3",
+        noPadding: "p-0",
       },
     },
     compoundVariants: [
       { variant: "pill", class: "p-2" },
+      { variant: "gray-button-2", class: "p-0 has-[>svg]:px-0" },
     ],
     defaultVariants: {
       variant: "default",
