@@ -143,6 +143,7 @@ function App() {
       start: null,
       end: null,
       view: new Date(now.getFullYear(), now.getMonth(), 1),
+      createdBy: 'everyone',
     }
   })
   const result = selectedSite ? createDummyResult(selectedSite) : null

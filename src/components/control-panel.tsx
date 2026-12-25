@@ -1,6 +1,7 @@
-import { Check, ChevronDown, ChevronUp, CircleQuestionMark, Cloud, Map, Shovel } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { Check, CircleQuestionMark, Cloud, Map, Shovel } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Dropdown } from '@/components/ui/dropdown'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 type MapLayer = 'forecast-event' | 'design-storm' | 'site-susceptibility'
@@ -12,6 +13,8 @@ const SOIL_TYPES = [
   'Option 3',
   'Option 4',
 ] as const
+
+const SOIL_OPTIONS = SOIL_TYPES.map((option) => ({ value: option, label: option }))
 
 const LAYERS: { value: MapLayer; label: string }[] = [
   { value: 'forecast-event', label: 'Forecast Event' },
@@ -30,38 +33,13 @@ export function ControlPanel() {
   const [mode, setMode] = useState<ScenarioMode>('demo')
   const [constructionPhase, setConstructionPhase] = useState(1)
   const [forceAlert, setForceAlert] = useState(false)
-  const [soilType, setSoilType] = useState<string>(SOIL_TYPES[0])
-  const [soilOpen, setSoilOpen] = useState(true)
-  const soilDropdownRef = useRef<HTMLDivElement>(null)
+  const [soilType, setSoilType] = useState<(typeof SOIL_TYPES)[number]>(SOIL_TYPES[0])
   const sliderId = useId()
-  const soilListId = useId()
   const modeNoteId = useId()
   const layerRadioId = useId()
   const modeRadioId = useId()
   const percent = constructionPhase * 100
   const badgeWidth = 40
-
-  useEffect(() => {
-    if (!soilOpen) return
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!soilDropdownRef.current?.contains(event.target as Node)) {
-        setSoilOpen(false)
-      }
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSoilOpen(false)
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [soilOpen])
 
   return (
     <section
@@ -218,42 +196,12 @@ export function ControlPanel() {
             <CircleQuestionMark className="size-4" aria-hidden />
           </Button>
         </div>
-        <div ref={soilDropdownRef} className="rounded-lg bg-gray-100 py-1">
-          <button
-            type="button"
-            aria-haspopup="listbox"
-            aria-expanded={soilOpen}
-            aria-controls={soilListId}
-            onClick={() => setSoilOpen((open) => !open)}
-            className="flex w-full items-center justify-between gap-1.5 px-3.5 py-1.5 text-left text-[13px] font-medium text-gray-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
-          >
-            <span className="whitespace-nowrap">{soilType}</span>
-            {soilOpen ? (
-              <ChevronUp className="size-[18px] shrink-0 text-green-800" aria-hidden />
-            ) : (
-              <ChevronDown className="size-[18px] shrink-0 text-green-800" aria-hidden />
-            )}
-          </button>
-          <div id={soilListId} role="listbox" aria-label="Soil Type" hidden={!soilOpen}>
-            {SOIL_TYPES.map((option) =>
-              option === soilType ? null : (
-                <button
-                  key={option}
-                  type="button"
-                  role="option"
-                  aria-selected={false}
-                  onClick={() => {
-                    setSoilType(option)
-                    setSoilOpen(false)
-                  }}
-                  className="flex w-full items-center px-3.5 py-1.5 text-left text-[13px] font-medium text-gray-800 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
-                >
-                  {option}
-                </button>
-              ),
-            )}
-          </div>
-        </div>
+        <Dropdown
+          value={soilType}
+          options={SOIL_OPTIONS}
+          onChange={setSoilType}
+          ariaLabel="Soil Type"
+        />
       </div>
 
       <hr className="my-2.5 border-0 border-t border-gray-100" />

@@ -2,6 +2,7 @@ import { type Dispatch, type SetStateAction } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
+import { Dropdown } from '@/components/ui/dropdown'
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -12,6 +13,10 @@ const MONTHS_SHORT = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ]
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const CREATED_BY_OPTIONS = [
+  { value: 'everyone', label: 'Everyone' },
+  { value: 'you', label: 'You' },
+] as const
 
 function formatDate(date: Date) {
   return `${MONTHS_SHORT[date.getMonth()]} ${date.getDate()} ${date.getFullYear()}`
@@ -32,6 +37,7 @@ export type FilterOptionsState = {
   start: Date | null
   end: Date | null
   view: Date
+  createdBy: 'everyone' | 'you'
 }
 
 type FilterOptionsProps = {
@@ -40,7 +46,7 @@ type FilterOptionsProps = {
 }
 
 function FilterOptions({ value, onChange }: FilterOptionsProps) {
-  const { saved, uploaded, dateEnabled, start, end, view } = value
+  const { saved, uploaded, dateEnabled, start, end, view, createdBy } = value
   const update = (patch: Partial<FilterOptionsState>) =>
     onChange((prev) => ({ ...prev, ...patch }))
 
@@ -203,10 +209,14 @@ function FilterOptions({ value, onChange }: FilterOptionsProps) {
         </>
       )}
 
-      <div className="mt-3 flex w-full items-center justify-between p-2">
-        <span className="text-[16px] font-medium text-gray-800">Created By</span>
-        <span className="text-[16px] font-semibold text-gray-800">Everyone</span>
-      </div>
+      <Dropdown
+        value={createdBy}
+        options={CREATED_BY_OPTIONS}
+        onChange={(next) => update({ createdBy: next })}
+        label="Created By"
+        ariaLabel="Created By"
+        variant="labeled"
+      />
     </div>
   )
 }
