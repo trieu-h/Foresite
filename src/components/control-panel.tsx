@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ChevronUp, CircleQuestionMark, Cloud, Map, Shovel } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
@@ -32,20 +32,41 @@ export function ControlPanel() {
   const [forceAlert, setForceAlert] = useState(false)
   const [soilType, setSoilType] = useState<string>(SOIL_TYPES[0])
   const [soilOpen, setSoilOpen] = useState(true)
+  const soilDropdownRef = useRef<HTMLDivElement>(null)
   const sliderId = useId()
   const soilListId = useId()
   const modeNoteId = useId()
   const layerRadioId = useId()
   const modeRadioId = useId()
-  const soilRadioId = useId()
   const percent = constructionPhase * 100
   const badgeWidth = 40
-  const soilIndex = SOIL_TYPES.findIndex((option) => option === soilType)
+
+  useEffect(() => {
+    if (!soilOpen) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!soilDropdownRef.current?.contains(event.target as Node)) {
+        setSoilOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSoilOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [soilOpen])
 
   return (
     <section
       aria-label="Prediction controls"
-      className="top-3 left-3 rounded-2xl bg-white px-3 py-4 shadow-lg shadow-black/10 z-overlay pointer-events-auto absolute top-0 left-0 max-h-[calc(100%-82px)] w-[248px] overflow-y-auto"
+      className="top-3 left-3 rounded-2xl bg-white px-3 py-4 shadow-lg shadow-black/10 z-overlay pointer-events-auto absolute top-0 left-0 max-h-[calc(100%-82px)] w-[250px] overflow-y-auto"
     >
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold text-gray-800">
@@ -191,66 +212,48 @@ export function ControlPanel() {
       </h2>
 
       <div className="mt-1">
-        <div className="flex h-7 items-center justify-between">
+        <div className="flex h-7 items-center justify-between mb-1">
           <span className="text-[13px] text-gray-500">Soil Type</span>
           <Button type="button" variant="gray-button-2" aria-label="About Soil Type">
             <CircleQuestionMark className="size-4" aria-hidden />
           </Button>
         </div>
-        <RadioGroup
-          value={soilType}
-          onValueChange={setSoilType}
-          aria-label="Soil Type"
-          className="gap-0 rounded-lg bg-gray-100 py-1"
-        >
-          <div className="flex items-center">
-            <label
-              htmlFor={`${soilRadioId}-${soilIndex}`}
-              className="flex flex-1 cursor-pointer items-center px-3 py-1.5 text-[13px] text-gray-900"
-            >
-              {soilType}
-            </label>
-            <RadioGroupItem
-              id={`${soilRadioId}-${soilIndex}`}
-              value={soilType}
-              className="mr-2"
-            />
-            <button
-              type="button"
-              aria-expanded={soilOpen}
-              aria-controls={soilListId}
-              aria-label={soilOpen ? 'Collapse soil type options' : 'Expand soil type options'}
-              onClick={() => setSoilOpen((open) => !open)}
-              className="px-2 py-1.5 text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
-            >
-              {soilOpen ? (
-                <ChevronUp className="size-4" aria-hidden />
-              ) : (
-                <ChevronDown className="size-4" aria-hidden />
-              )}
-            </button>
+        <div ref={soilDropdownRef} className="rounded-lg bg-gray-100 py-1">
+          <button
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={soilOpen}
+            aria-controls={soilListId}
+            onClick={() => setSoilOpen((open) => !open)}
+            className="flex w-full items-center justify-between gap-1.5 px-3.5 py-1.5 text-left text-[13px] font-medium text-gray-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+          >
+            <span className="whitespace-nowrap">{soilType}</span>
+            {soilOpen ? (
+              <ChevronUp className="size-[18px] shrink-0 text-green-800" aria-hidden />
+            ) : (
+              <ChevronDown className="size-[18px] shrink-0 text-green-800" aria-hidden />
+            )}
+          </button>
+          <div id={soilListId} role="listbox" aria-label="Soil Type" hidden={!soilOpen}>
+            {SOIL_TYPES.map((option) =>
+              option === soilType ? null : (
+                <button
+                  key={option}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  onClick={() => {
+                    setSoilType(option)
+                    setSoilOpen(false)
+                  }}
+                  className="flex w-full items-center px-3.5 py-1.5 text-left text-[13px] font-medium text-gray-800 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+                >
+                  {option}
+                </button>
+              ),
+            )}
           </div>
-          <div id={soilListId} hidden={!soilOpen}>
-            {soilOpen &&
-              SOIL_TYPES.map((option, index) =>
-                option === soilType ? null : (
-                  <div key={option} className="flex items-center">
-                    <label
-                      htmlFor={`${soilRadioId}-${index}`}
-                      className="flex flex-1 cursor-pointer items-center px-3 py-1.5 text-[13px] text-gray-900"
-                    >
-                      {option}
-                    </label>
-                    <RadioGroupItem
-                      id={`${soilRadioId}-${index}`}
-                      value={option}
-                      className="mr-2"
-                    />
-                  </div>
-                ),
-              )}
-          </div>
-        </RadioGroup>
+        </div>
       </div>
 
       <hr className="my-2.5 border-0 border-t border-gray-100" />

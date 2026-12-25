@@ -18,7 +18,7 @@ export function PredictionSummary({ result }: { result: PredictionResult }) {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-auto absolute top-3 right-[258px] left-[270px] max-w-[791px] rounded-2xl bg-white p-3 shadow-lg shadow-black/10 z-overlay"
+      className="pointer-events-auto absolute top-3 right-[258px] left-[272px] max-w-[791px] rounded-2xl bg-white p-3 shadow-lg shadow-black/10 z-overlay"
     >
       <div className="flex gap-2">
         <StatCard
